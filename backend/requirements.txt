@@ -1,0 +1,22 @@
+
+# Backend framework
+fastapi
+uvicorn[standard]
+
+# Configuration and validation
+pydantic
+pydantic-settings
+python-dotenv
+
+# Database
+sqlalchemy
+alembic
+psycopg[binary]
+
+# Testing
+pytest
+pytest-cov
+httpx
+
+# Code quality
+ruff
