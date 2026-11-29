@@ -1,5 +1,6 @@
 
 from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, Field
 
 from backend.app.schemas.finding import (
     CodeScanRequest,
@@ -10,10 +11,22 @@ from backend.app.scanners.python_scanner import (
     scan_python_code
 )
 
+from backend.app.scanners.dependency_scanner import (
+    scan_dependencies
+)
+
 router = APIRouter(
     prefix="/api/v1/scans",
     tags=["Security Scanning"]
 )
+
+
+class DependencyScanRequest(BaseModel):
+    requirements: str = Field(
+        min_length=1,
+        max_length=100000
+    )
+
 
 @router.post("/python", response_model=CodeScanResponse)
 async def scan_python(request: CodeScanRequest):
@@ -54,3 +67,18 @@ async def scan_python(request: CodeScanRequest):
         "findings": formatted_findings,
         "error": result.get("error")
     }
+
+
+@router.post("/dependencies")
+async def scan_project_dependencies(
+    request: DependencyScanRequest
+):
+    result = scan_dependencies(request.requirements)
+
+    if result["status"] == "error":
+        raise HTTPException(
+            status_code=502,
+            detail=result["error"]
+        )
+
+    return result
